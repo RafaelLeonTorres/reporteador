@@ -1,0 +1,91 @@
+# Reporteador en tres contenedores. El navegador solo habla con "web": la app y la API comparten origen.
+#   web  nginx con el build de Angular; manda /api al contenedor "api".
+#   api  ASP.NET Core 11; al iniciar aplica las migraciones y carga los datos ficticios si cambiaron.
+#   db   PostgreSQL 18, con las ventas de la distribuidora inventada.
+# Sin configurar nada: `docker compose up -d --build --wait` y abre http://localhost:8082.
+# Para cambiar la contraseña o los puertos, crea un archivo .env (no va a git) con las variables que quieras:
+#   POSTGRES_PASSWORD (reporteador-dev), WEB_PORT (8082), API_PORT (5082) y DB_PORT (5436).
+# Los puertos son distintos a los de Mediateca (8080) y Comprobante (8081) para correrlos a la vez.
+name: reporteador
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reporteador
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reporteador-dev}
+      POSTGRES_DB: reporteador
+    ports:
+      # Solo desde este equipo: para herramientas de base de datos y para correr la API fuera de Docker.
+      - "127.0.0.1:${DB_PORT:-5436}:5432"
+    volumes:
+      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reporteador -d reporteador"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Production}
+      # La hora de "generado el" de cada archivo.
+      TZ: ${TZ:-America/Mexico_City}
+      # La API está detrás de nginx: toma la IP y el esquema reales de X-Forwarded-For y X-Forwarded-Proto.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__Reportes: "Host=db;Port=5432;Database=reporteador;Username=reporteador;Password=${POSTGRES_PASSWORD:-reporteador-dev}"
+    ports:
+      # Solo desde este equipo: para `npm start` (proxy.conf.json) y para probar la API directamente.
+      - "127.0.0.1:${API_PORT:-5082}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      # La primera vez, antes de responder, la API carga los datos (unos segundos). Mientras tanto revisa cada 2 s.
+      start_period: 60s
+      start_interval: 2s
+    develop:
+      # `docker compose watch` recompila la imagen cuando cambia el código.
+      watch:
+        - action: rebuild
+          path: ./backend/src
+          ignore:
+            - "**/bin"
+            - "**/obj"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8082}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    develop:
+      watch:
+        - action: rebuild
+          path: ./frontend/src
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/nginx.conf
+        - action: rebuild
+          path: ./frontend/nginx-cabeceras.conf
+
+volumes:
+  pgdata:

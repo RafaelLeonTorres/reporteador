@@ -1,0 +1,15 @@
+# Contexto de construcción de la API (la raíz del repositorio): solo hace falta backend/src y global.json.
+# La web se construye con su propio contexto (frontend/) y su propio .dockerignore.
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+.git
+.github
+.config
+.vs
+.env
+backend/tests
+docs
+frontend
+muestras

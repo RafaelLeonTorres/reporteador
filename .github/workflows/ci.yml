@@ -1,0 +1,116 @@
+# En cada pull request y en cada push a main: compila y prueba el backend y el frontend, y levanta los tres contenedores
+# para comprobar que la app responde a través de nginx, que genera un PDF y un Excel, y que nginx pone las cabeceras de
+# seguridad, la CSP y los límites de solicitudes y de tamaño.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (.NET 11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Restaurar
+        run: dotnet restore backend/Reporteador.slnx
+      - name: Compilar
+        run: dotnet build backend/Reporteador.slnx --no-restore
+      # Las pruebas de integración levantan un PostgreSQL 18 con Testcontainers: el runner ya trae Docker.
+      - name: Probar
+        run: dotnet test backend/Reporteador.slnx --no-build
+
+  frontend:
+    name: Frontend (Angular 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Probar
+        run: npx ng test --watch=false
+      - name: Compilar
+        run: npx ng build
+
+  docker:
+    name: Docker (web, api y db)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construir y levantar
+        run: docker compose up -d --build --wait
+      # En cada paso se escribe a un archivo y luego se busca: con pipefail, `curl ... | grep -q` falla si grep encuentra
+      # antes de que curl termine de escribir.
+      - name: Probar la API a través de nginx
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:8082/api/health
+          curl -fsS -o "$RUNNER_TEMP/origenes.json" http://localhost:8082/api/origenes
+          grep -q '"clave":"ventas"' "$RUNNER_TEMP/origenes.json"
+      - name: Generar un reporte en las tres salidas
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          cat > definicion.json <<'JSON'
+          {"titulo":"Prueba de humo","origen":"ventas","modo":"resumen","grupos":[{"campo":"region"}],
+           "columnas":[{"campo":"total","agregacion":"suma"}],
+           "grafica":{"tipo":"barras","categoria":"region","medida":"total","agregacion":"suma"}}
+          JSON
+          enviar() { curl -fsS -H 'Content-Type: application/json' --data-binary @definicion.json "$@"; }
+          enviar -o vista.json http://localhost:8082/api/reportes/vista-previa
+          grep -q '"filas":5' vista.json
+          enviar -D pdf.txt -o reporte.pdf http://localhost:8082/api/reportes/pdf
+          test "$(head -c 5 reporte.pdf)" = '%PDF-'
+          grep -qi '^content-disposition: attachment; filename=prueba-de-humo_' pdf.txt
+          grep -qi '^cache-control: no-store' pdf.txt
+          enviar -o reporte.xlsx http://localhost:8082/api/reportes/excel
+          test "$(head -c 2 reporte.xlsx)" = 'PK'
+          unzip -l reporte.xlsx > partes.txt
+          grep -q 'xl/drawings/charts/chart1.xml' partes.txt
+          # Lo que no es válido se explica con un 400 en problem+json.
+          estado=$(curl -s -o error.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{"origen":"ventas"}' http://localhost:8082/api/reportes/pdf)
+          test "$estado" = 400
+          grep -q '"columnas"' error.json
+          echo 'reportes: bien'
+      - name: Probar las cabeceras y los límites de nginx
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          # La app web lleva la CSP; todo lo que sirve nginx, las cabeceras de seguridad.
+          curl -fsS -D web.txt -o /dev/null http://localhost:8082/
+          grep -qi "^content-security-policy: .*script-src 'self'" web.txt
+          grep -qi '^x-content-type-options: nosniff' web.txt
+          curl -fsS -D api.txt -o /dev/null http://localhost:8082/api/health
+          grep -qi '^x-content-type-options: nosniff' api.txt
+          if grep -qi '^server: kestrel' api.txt; then echo 'La API no debe decir qué servidor es'; exit 1; fi
+          # Una definición enorme la corta nginx con un 413 en problem+json.
+          head -c 100000 /dev/zero > grande.bin
+          estado=$(curl -s -o cuerpo.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data-binary @grande.bin http://localhost:8082/api/reportes/vista-previa || true)
+          test "$estado" = 413
+          grep -q 'demasiado grande' cuerpo.json
+          # Una ráfaga de solicitudes: pasado el cupo de nginx contesta 429 en problem+json, y antes de él todo funciona.
+          lineas=$(curl -s --parallel --parallel-max 60 -o /dev/null -w '%{http_code} %{content_type}\n' 'http://localhost:8082/api/health?n=[1-150]')
+          echo "$lineas" | tr -d '\r' > rafaga.txt
+          sort rafaga.txt | uniq -c
+          grep -qx '429 application/problem+json' rafaga.txt
+          grep -qx '200 application/json; charset=utf-8' rafaga.txt
+          echo 'cabeceras y límites: bien'
+      - name: Ver los logs
+        if: failure()
+        run: docker compose logs
+      - name: Bajar
+        if: always()
+        run: docker compose down -v
