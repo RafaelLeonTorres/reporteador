@@ -10,7 +10,7 @@ Dónde vive cada cosa:
 
 - **Este plan:** `PLAN.md`, en la raíz del repositorio.
 - **Código:** `F:\Respaldo\Respaldo\Cursos\Reporteador`, junto a Mediateca y Comprobante.
-- **Repositorio:** `https://github.com/RafaelLeonTorres/reporteador` (público; se crea al publicar).
+- **Repositorio:** `https://github.com/RafaelLeonTorres/reporteador` (público desde el 30 de noviembre de 2026).
 
 ---
 
@@ -279,7 +279,7 @@ En Docker, los puertos y la contraseña se cambian con un archivo `.env` (no va 
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
-**Dónde vamos (30 de noviembre de 2026).** Hechas las fases 0 a 7: los cuatro orígenes, el motor, la vista previa, el PDF, el Excel, el diseñador en Angular, los límites, la CI y el README. 106 pruebas unitarias y 44 de integración en el backend, y 65 en Angular. Los libros de los siete ejemplos abren en Microsoft Excel sin reparación y sus fórmulas recalculan igual; los PDF se revisaron como imagen; la app se auditó en 375 px y en escritorio, en claro y oscuro, sin fallas de contraste, desbordes ni controles sin nombre; la consola no tiene errores ni violaciones de la CSP. Desde una exportación limpia de lo confirmado, la solución compila y las unitarias pasan en un contenedor Linux, y Angular también. La fase 8 está lista en la rama `proyecto-reporteador` del sitio, un commit sobre `origin/main`. Falta: probar con un lector de pantalla (una persona), publicar el repositorio y estrenar la CI en GitHub, y subir y unir la rama del sitio, en ese orden.
+**Dónde vamos (30 de noviembre de 2026).** Hechas las fases 0 a 7: los cuatro orígenes, el motor, la vista previa, el PDF, el Excel, el diseñador en Angular, los límites, la CI y el README. 106 pruebas unitarias y 44 de integración en el backend, y 65 en Angular. Los libros de los siete ejemplos abren en Microsoft Excel sin reparación y sus fórmulas recalculan igual; los PDF se revisaron como imagen; la app se auditó en 375 px y en escritorio, en claro y oscuro, sin fallas de contraste, desbordes ni controles sin nombre; la consola no tiene errores ni violaciones de la CSP. El repositorio ya es público: `implementacion` se unió a `main` y la CI salió en verde en GitHub, con las pruebas de integración en Linux y los tres contenedores. El artículo está publicado en el sitio, en español e inglés, y se revisó ahí junto con sus enlaces. Después, en la rama `retoques`: el diagrama del README se reacomodó para que se lea en GitHub y a la documentación de la API se le quitaron la barra de herramientas, el asistente y el botón de cliente de Scalar. Falta: probar con un lector de pantalla (una persona) y decidir si habrá demo pública.
 
 ### Fase 0. Base
 - [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
@@ -304,7 +304,7 @@ Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `impl
 - [x] Diseñador, vista previa, descargas, ejemplos y reportes guardados; pruebas con Vitest.
 
 ### Fase 6. Seguridad, CI y pulido
-- [x] Límites, cabeceras y registros; prueba de humo en Docker (sus pasos se probaron en local; la CI se estrena al publicar); accesibilidad y pantallas angostas.
+- [x] Límites, cabeceras y registros; prueba de humo en Docker (CI en verde en GitHub); accesibilidad y pantallas angostas.
 - [ ] Probar con un lector de pantalla (lo tiene que hacer una persona).
 
 ### Fase 7. Cierre para el portafolio
@@ -313,7 +313,7 @@ Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `impl
 
 ### Fase 8. Ponerlo en mi sitio
 - [x] Artículo en español e inglés con capturas, y el proyecto como terminado en `_data/projects.yml`, en la rama `proyecto-reporteador` de `MiSitio2`, que sale de `origin/main`. Revisados con el build de Jekyll y en el navegador, y con `npm run check` y `npm test` del sitio.
-- [ ] Subir la rama, unirla a `main` y revisar el sitio publicado. Va después de publicar el repositorio: si no, «Código» lleva a una página que no existe.
+- [x] Subir la rama, unirla a `main` y revisar el sitio publicado, después de publicar el repositorio.
 
 ### Extensiones
 - [ ] Subir un CSV o Excel propio como origen.

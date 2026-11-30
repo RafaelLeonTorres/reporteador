@@ -54,9 +54,15 @@ app.UseRateLimiter();
 app.UseWhen(LimiteDeCuerpo.Aplica, rama => rama.UseMiddleware<LimiteDeCuerpo>());
 
 // La documentación vive bajo /api para que nginx la sirva junto con el resto de la API.
+// Sin la barra de herramientas, el asistente ni el botón del cliente de Scalar: llevan a sus servicios y a publicidad.
+// Probar las peticiones desde la propia página sigue disponible.
 app.MapOpenApi("/api/openapi/{documentName}.json");
-app.MapScalarApiReference("/api/scalar", opciones =>
-    opciones.WithTitle("Reporteador: API").WithOpenApiRoutePattern("/api/openapi/{documentName}.json"));
+app.MapScalarApiReference("/api/scalar", opciones => opciones
+    .WithTitle("Reporteador: API")
+    .WithOpenApiRoutePattern("/api/openapi/{documentName}.json")
+    .HideDeveloperTools()
+    .DisableAgent()
+    .HideClientButton());
 
 app.MapGet("/api/health", () => Results.Ok(new { estado = "ok" }))
     .WithTags("Salud")

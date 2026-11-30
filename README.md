@@ -48,16 +48,21 @@ Terminado el MVP (30 de noviembre de 2026). 106 pruebas unitarias y 44 de integr
 ## Cómo está armado
 
 ```mermaid
-flowchart LR
-  UI["Angular 22<br/>diseñador"] -- "/api" --> N["web: nginx"]
-  N --> API["api: ASP.NET Core 11"]
-  API --> V["ValidadorDeDefinicion"]
-  V --> Q["ConstructorDeConsulta<br/>(SQL con parámetros)"]
-  Q --> DB[("PostgreSQL 18<br/>vistas")]
-  DB -- "renglones" --> M["ProcesadorDeReporte<br/>(una pasada)"]
-  M --> P["Vista previa (JSON)"]
-  M --> PDF["PDF (QuestPDF)"]
-  M --> X["Excel (Open XML)"]
+flowchart TB
+  subgraph entrada["Una definición"]
+    direction LR
+    UI["Angular 22<br/>diseñador"] -- "/api" --> N["web: nginx"] --> API["api: ASP.NET Core 11"]
+  end
+  subgraph consulta["Una consulta"]
+    direction LR
+    V["ValidadorDeDefinicion"] --> Q["ConstructorDeConsulta<br/>(SQL con parámetros)"] --> DB[("PostgreSQL 18<br/>vistas")]
+  end
+  subgraph salida["Una pasada y tres salidas"]
+    direction LR
+    M["ProcesadorDeReporte"] --> P["Vista previa (JSON)"] & PDF["PDF (QuestPDF)"] & X["Excel (Open XML)"]
+  end
+  entrada --> consulta
+  consulta -- "renglones" --> salida
 ```
 
 **Una definición, una consulta, una pasada y tres salidas.** El navegador manda una *definición* (qué columnas, qué filtros, qué grupos). La API la revisa contra un catálogo de campos, arma el SQL, y el motor recorre los renglones una sola vez: abre y cierra grupos, acumula subtotales, junta los datos de la gráfica y avisa a la salida elegida. El PDF y el Excel no calculan nada por su cuenta.
