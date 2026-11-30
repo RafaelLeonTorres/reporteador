@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- El núcleo: catálogo de orígenes, definición y validación de reportes, SQL parametrizado, motor de una pasada y
+       formato es-MX. No depende de ningún paquete: la API, el PDF y el Excel son capas encima. -->
+  <PropertyGroup>
+    <RootNamespace>Reporteador.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reporteador.UnitTests" />
+  </ItemGroup>
+
+</Project>

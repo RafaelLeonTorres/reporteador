@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- El reporte en PDF: recibe del motor lo mismo que las otras salidas y lo dibuja con QuestPDF (licencia Community),
+       con las gráficas en SVG. -->
+  <PropertyGroup>
+    <RootNamespace>Reporteador.Pdf</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reporteador.Core\Reporteador.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Las fuentes viajan dentro del ensamblado (licencia OFL, ver Fuentes/LEEME.md). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fuentes\*.ttf" LogicalName="fuentes/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reporteador.UnitTests" />
+  </ItemGroup>
+
+</Project>

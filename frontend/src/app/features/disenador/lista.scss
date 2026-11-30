@@ -1,0 +1,67 @@
+// La lista de elementos de un panel (columnas, grupos, orden y filtros).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: center;
+  padding: 2px 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-small);
+  background-color: var(--sitio-surface);
+}
+
+.asa {
+  display: grid;
+  place-items: center;
+  color: var(--sitio-ink-2);
+  cursor: grab;
+}
+
+.nombre {
+  flex: 1;
+  min-width: 6rem;
+  overflow-wrap: anywhere;
+}
+
+.agregacion {
+  width: 8.5rem;
+}
+
+.botones {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.agregar {
+  width: 100%;
+}
+
+.ayuda {
+  margin: 0;
+  color: var(--sitio-ink-2);
+  font-size: 0.9rem;
+}
+
+// Mientras se arrastra.
+.cdk-drag-preview {
+  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}

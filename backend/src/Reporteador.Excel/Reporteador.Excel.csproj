@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- El libro de Excel, escrito en flujo con el Open XML SDK (MIT): datos con formato, subtotales con fórmulas, esquema,
+       encabezado fijo, filtro, configuración de impresión y una gráfica nativa. -->
+  <PropertyGroup>
+    <RootNamespace>Reporteador.Excel</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reporteador.Core\Reporteador.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reporteador.UnitTests" />
+  </ItemGroup>
+
+</Project>
