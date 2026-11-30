@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Reporteador.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reporteador.Datos\Reporteador.Datos.csproj" />
+    <ProjectReference Include="..\Reporteador.Excel\Reporteador.Excel.csproj" />
+    <ProjectReference Include="..\Reporteador.Pdf\Reporteador.Pdf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reporteador.IntegrationTests" />
+    <InternalsVisibleTo Include="Reporteador.UnitTests" />
+  </ItemGroup>
+
+</Project>
