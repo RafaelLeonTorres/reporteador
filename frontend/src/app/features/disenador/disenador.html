@@ -1,0 +1,160 @@
+<div class="encabezado">
+  <h1>Diseñador de reportes</h1>
+  <a class="a-vista" href="#vista-previa" (click)="$event.preventDefault(); vistaPrevia.scrollIntoView(); vistaPrevia.focus()">
+    Ir a la vista previa
+  </a>
+</div>
+
+@if (falloAlCargar(); as mensaje) {
+  <p class="falla" role="alert">{{ mensaje }}</p>
+}
+
+@if (catalogo.recurso.error()) {
+  <p class="falla" role="alert">
+    No se pudieron leer los orígenes de datos. Revisa que la API esté corriendo (<code>docker compose ps</code>) y recarga la
+    página.
+  </p>
+} @else if (!origen()) {
+  <p role="status">Cargando los orígenes de datos…</p>
+}
+
+<div class="disposicion">
+  <div class="configuracion" role="group" aria-labelledby="titulo-configuracion">
+    <h2 id="titulo-configuracion" class="solo-lectores">Configuración del reporte</h2>
+    @if (origen(); as o) {
+      <details class="tarjeta" open>
+        <summary>Datos</summary>
+        <app-panel-datos [definicion]="definicion()" [origen]="o" [origenes]="origenes()" (definicionChange)="cambiar($event)" />
+      </details>
+      <details class="tarjeta" open>
+        <summary>Columnas <span class="cuenta">{{ definicion().columnas.length }}</span></summary>
+        <app-panel-columnas [definicion]="definicion()" [origen]="o" (definicionChange)="cambiar($event)" />
+      </details>
+      <details class="tarjeta" open>
+        <summary>Filtros <span class="cuenta">{{ definicion().filtros.length }}</span></summary>
+        <app-panel-filtros [definicion]="definicion()" [origen]="o" [errores]="erroresDeFiltro()" (definicionChange)="cambiar($event)" />
+      </details>
+      <details class="tarjeta">
+        <summary>Grupos y orden <span class="cuenta">{{ definicion().grupos.length }}</span></summary>
+        <app-panel-grupos [definicion]="definicion()" [origen]="o" (definicionChange)="cambiar($event)" />
+      </details>
+      <details class="tarjeta">
+        <summary>Gráfica</summary>
+        <app-panel-grafica [definicion]="definicion()" [origen]="o" (definicionChange)="cambiar($event)" />
+      </details>
+    }
+  </div>
+
+  <section #vistaPrevia id="vista-previa" class="resultado" tabindex="-1" aria-labelledby="titulo-vista">
+    <div class="acciones">
+      <button
+        matButton="filled"
+        type="button"
+        class="pdf"
+        [disabled]="!puedeExportar('pdf')"
+        disabledInteractive
+        (click)="exportar('pdf')"
+      >
+        <mat-icon svgIcon="pdf" aria-hidden="true" />
+        {{ exportando() === 'pdf' ? 'Generando…' : 'Descargar PDF' }}
+      </button>
+      <button
+        matButton="filled"
+        type="button"
+        class="excel"
+        [disabled]="!puedeExportar('excel')"
+        disabledInteractive
+        (click)="exportar('excel')"
+      >
+        <mat-icon svgIcon="tabla" aria-hidden="true" />
+        {{ exportando() === 'excel' ? 'Generando…' : 'Descargar Excel' }}
+      </button>
+      <button matButton="outlined" type="button" (click)="abrirGuardado()">
+        <mat-icon svgIcon="guardar" aria-hidden="true" />
+        Guardar
+      </button>
+    </div>
+
+    @if (guardando()) {
+      <form class="guardar" (submit)="guardar($event, campoDeNombre.value)">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Nombre del reporte</mat-label>
+          <input #campoDeNombre matInput maxlength="80" required [value]="nombre()" />
+        </mat-form-field>
+        <button matButton="filled" type="submit">Guardar en este navegador</button>
+        <button matButton type="button" (click)="guardando.set(false)">Cancelar</button>
+      </form>
+    }
+
+    <p class="aviso" role="status">{{ aviso() }}</p>
+    @if (falloDeExportacion(); as mensaje) {
+      <p class="falla" role="alert">{{ mensaje }}</p>
+    }
+
+    <div class="progreso">
+      @if (actualizando()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Actualizando la vista previa" />
+      }
+    </div>
+
+    @if (!definicion().titulo.trim()) {
+      <h2 id="titulo-vista">Vista previa</h2>
+      <p>Escribe un título para ver la vista previa.</p>
+    } @else if (fallo(); as error) {
+      <h2 id="titulo-vista">Vista previa</h2>
+      <div class="falla" role="alert">
+        <p>{{ error.titulo }}</p>
+        @if (mensajes().length > 0) {
+          <ul>
+            @for (mensaje of mensajes(); track $index) {
+              <li>{{ mensaje }}</li>
+            }
+          </ul>
+        } @else if (error.detalle) {
+          <p>{{ error.detalle }}</p>
+        }
+      </div>
+    } @else if (vista(); as v) {
+      <header class="titulo-del-reporte">
+        <h2 id="titulo-vista">{{ v.titulo }}</h2>
+        @if (v.subtitulo) {
+          <p>{{ v.subtitulo }}</p>
+        }
+        @if (v.filtros.length > 0) {
+          <ul class="filtros-aplicados" aria-label="Filtros aplicados">
+            @for (filtro of v.filtros; track $index) {
+              <li>{{ filtro }}</li>
+            }
+          </ul>
+        }
+      </header>
+
+      <p class="cuenta-de-filas" role="status">
+        {{ v.filas | number }} {{ v.filas === 1 ? 'renglón' : 'renglones' }}
+        @if (v.truncada) {
+          · se muestran los primeros {{ v.filasMostradas | number }} (los totales son de todos)
+        }
+        · calculado en {{ v.milisegundos | number }} ms
+      </p>
+      @if (!v.pdf.disponible) {
+        <p class="limite">
+          El PDF admite hasta {{ v.pdf.maximo | number }} renglones: agrega filtros, usa el modo resumen o descárgalo en
+          Excel.
+        </p>
+      }
+      @if (!v.excel.disponible) {
+        <p class="limite">El Excel admite hasta {{ v.excel.maximo | number }} renglones.</p>
+      }
+
+      @if (v.grafica) {
+        <div class="tarjeta">
+          <app-grafica-reporte [grafica]="v.grafica" />
+        </div>
+      }
+      <app-tabla-reporte [vista]="v" />
+    } @else {
+      <h2 id="titulo-vista">Vista previa</h2>
+      <p>Calculando…</p>
+    }
+  </section>
+</div>

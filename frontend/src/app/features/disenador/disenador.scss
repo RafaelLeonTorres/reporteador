@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 16px clamp(0.75rem, 2vw, 2rem) 40px;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+.a-vista {
+  display: none;
+  padding-block: 4px;
+  color: var(--mat-sys-primary);
+}
+
+.disposicion {
+  display: grid;
+  grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.configuracion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+details {
+  padding: 0;
+
+  > :not(summary) {
+    padding: 0 12px 12px;
+  }
+
+  > app-panel-datos,
+  > app-panel-columnas,
+  > app-panel-filtros,
+  > app-panel-grupos,
+  > app-panel-grafica {
+    display: flex;
+  }
+}
+
+summary {
+  padding: 12px;
+  font: var(--mat-sys-title-medium);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--sitio-accent);
+    outline-offset: -3px;
+  }
+}
+
+.cuenta {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--sitio-accent-soft);
+  color: var(--sitio-accent-strong);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+// En pantallas anchas la vista previa se queda a la vista mientras se cambia la configuración, que es más larga.
+.resultado {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  min-width: 0;
+  padding: 3px;
+  outline: none;
+
+  .tarjeta {
+    margin-bottom: 16px;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guardar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
+.aviso {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: var(--sitio-ok);
+}
+
+.progreso {
+  height: 4px;
+  margin-bottom: 8px;
+}
+
+.titulo-del-reporte {
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    margin: 0;
+    color: var(--sitio-ink-2);
+  }
+}
+
+.filtros-aplicados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 1px 10px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+}
+
+.cuenta-de-filas,
+.limite {
+  margin: 8px 0 12px;
+  color: var(--sitio-ink-2);
+  font-size: 0.9rem;
+}
+
+.limite {
+  color: var(--mat-sys-tertiary);
+}
+
+.falla {
+  color: var(--mat-sys-error);
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .disposicion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resultado {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .a-vista {
+    display: inline-block;
+  }
+}
