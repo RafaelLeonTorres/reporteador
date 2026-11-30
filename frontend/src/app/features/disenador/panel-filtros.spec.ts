@@ -1,14 +1,20 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 
 import { definicionInicial, depurar } from '../../core/definicion';
+import { registrarIconos } from '../../core/iconos';
 import { Definicion } from '../../core/modelos';
 import { VENTAS } from '../../testing/datos';
 import { PanelFiltros } from './panel-filtros';
 
 describe('panel de filtros', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] }));
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    registrarIconos(TestBed.inject(MatIconRegistry), TestBed.inject(DomSanitizer));
+  });
 
   const pintar = async (filtros: Definicion['filtros']) => {
     const fixture = TestBed.createComponent(PanelFiltros);
