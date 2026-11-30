@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+
+# Node y Angular
+node_modules/
+frontend/.angular/
+frontend/dist/
+coverage/
+
+# Configuración local de Docker Compose
+.env
+
+# Archivos de muestra que escriben las pruebas para revisarlos a mano
+/muestras/
+
+# Editores y sistema operativo
+.idea/
+Thumbs.db
+.DS_Store
