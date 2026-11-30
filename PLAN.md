@@ -95,7 +95,7 @@ Reporteador/
 ├── PLAN.md                       este plan
 ├── README.md                     qué hace y cómo levantarlo
 ├── docker-compose.yml            web, api y db
-├── .env.example                  puertos y contraseña de la base (distintos a los de los otros proyectos)
+├── .github/workflows/ci.yml      pruebas y prueba de humo de los tres contenedores
 ├── docs/                         banner y capturas del README (con el script que las toma)
 ├── backend/
 │   ├── Dockerfile
@@ -188,7 +188,7 @@ Los porcentajes se escriben como `15` (por ciento) y se comparan como fracción.
 
 ### PDF (`Reporteador.Pdf`)
 
-Hoja carta, A4 u oficio, vertical u horizontal. De arriba abajo: logo y título, subtítulo, los filtros aplicados en palabras, la gráfica (barras con barras reales, líneas y dona dibujadas en vector, con sus valores escritos), la tabla con el encabezado repetido en cada hoja, encabezados de grupo, subtotales y total general, y el pie con "Datos ficticios" y "Página X de Y". Con muchas columnas la letra se achica; los importes no se parten. PDF etiquetado (PDF/UA), con idioma `es-MX` y las fuentes incrustadas. Tope: **5,000 renglones**.
+Hoja carta, A4 u oficio, vertical u horizontal. De arriba abajo: logo y título, subtítulo, los filtros aplicados en palabras, la gráfica (barras con barras reales, líneas y dona dibujadas en vector, con sus valores escritos), la tabla con el encabezado repetido en cada hoja, encabezados de grupo, subtotales y total general, y el pie con "Datos ficticios" y "Página X de Y". Con muchas columnas la letra se achica; los importes no se parten. Idioma `es-MX` y fuentes incrustadas. Hasta **1,000 renglones** va además etiquetado (PDF/UA): etiquetar cada celda multiplica el peso por diez (9.3 MB contra 0.8 MB con 4,000 renglones). Tope: **5,000 renglones**.
 
 ### Excel (`Reporteador.Excel`)
 
@@ -271,7 +271,7 @@ Prácticas, las mismas que en Mediateca y Comprobante: componentes standalone, s
 }
 ```
 
-En Docker, los puertos y la contraseña salen de `.env`: `WEB_PORT=8082`, `API_PORT=5082` y `DB_PORT=5436`, distintos a los de Mediateca (8080, 5080, 5433) y Comprobante (8081, 5081, 5435) para correr los tres a la vez.
+En Docker, los puertos y la contraseña se cambian con un archivo `.env` (no va a git): `WEB_PORT=8082`, `API_PORT=5082` y `DB_PORT=5436` por omisión, distintos a los de Mediateca (8080, 5080, 5433) y Comprobante (8081, 5081, 5435) para correr los tres a la vez.
 
 ---
 
@@ -279,33 +279,37 @@ En Docker, los puertos y la contraseña salen de `.env`: `WEB_PORT=8082`, `API_P
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
+**Dónde vamos (30 de noviembre de 2026).** Hechas las fases 0 a 7: los cuatro orígenes, el motor, la vista previa, el PDF, el Excel, el diseñador en Angular, los límites, la CI y el README. 106 pruebas unitarias y 44 de integración en el backend, y 65 en Angular. Los libros de los siete ejemplos abren en Microsoft Excel sin reparación y sus fórmulas recalculan igual; los PDF se revisaron como imagen; la app se auditó en 375 px y en escritorio, en claro y oscuro, sin fallas de contraste, desbordes ni controles sin nombre; la consola no tiene errores ni violaciones de la CSP. Falta: probar con un lector de pantalla (una persona), publicar el repositorio y estrenar la CI en GitHub, y la fase 8.
+
 ### Fase 0. Base
-- [ ] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
-- [ ] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api` y `db`.
+- [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
+- [x] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api` y `db`.
 
 ### Fase 1. Datos y catálogo
-- [ ] Modelo, migraciones y vistas con EF Core; generador determinista y siembra con COPY.
-- [ ] Catálogo de orígenes y campos, y `GET /api/origenes`.
+- [x] Modelo, migraciones y vistas con EF Core; generador determinista y siembra con COPY (58,288 filas en unos 2 s).
+- [x] Catálogo de orígenes y campos, y `GET /api/origenes`.
 
 ### Fase 2. Motor y vista previa
-- [ ] Definición, validación, constructor de SQL y motor de una pasada.
-- [ ] `POST /api/reportes/vista-previa` y los ejemplos.
+- [x] Definición, validación, constructor de SQL y motor de una pasada.
+- [x] `POST /api/reportes/vista-previa` y siete ejemplos.
 
 ### Fase 3. Excel
-- [ ] Libro con formatos, subtotales con fórmulas, esquema, encabezado fijo, filtro, impresión y gráfica nativa.
-- [ ] `POST /api/reportes/excel`; pruebas y apertura en Excel.
+- [x] Libro con formatos, subtotales con fórmulas, esquema, encabezado fijo, filtro, impresión y gráfica nativa.
+- [x] `POST /api/reportes/excel`; pruebas y apertura en Excel.
 
 ### Fase 4. PDF
-- [ ] Plantilla, gráficas y accesibilidad; `POST /api/reportes/pdf`; pruebas y revisión visual.
+- [x] Plantilla, gráficas y accesibilidad; `POST /api/reportes/pdf`; pruebas y revisión visual.
 
 ### Fase 5. Frontend
-- [ ] Diseñador, vista previa, descargas, ejemplos y reportes guardados; pruebas con Vitest.
+- [x] Diseñador, vista previa, descargas, ejemplos y reportes guardados; pruebas con Vitest.
 
 ### Fase 6. Seguridad, CI y pulido
-- [ ] Límites, cabeceras y registros; prueba de humo en Docker; accesibilidad y pantallas angostas.
+- [x] Límites, cabeceras y registros; prueba de humo en Docker (sus pasos se probaron en local; la CI se estrena al publicar); accesibilidad y pantallas angostas.
+- [ ] Probar con un lector de pantalla (lo tiene que hacer una persona).
 
 ### Fase 7. Cierre para el portafolio
-- [ ] README con banner, capturas, diagrama, decisiones y cómo correrlo.
+- [x] README con banner, capturas, diagrama, decisiones y cómo correrlo.
+- [ ] Decidir si hay demo pública (decisión del dueño del proyecto).
 
 ### Fase 8. Ponerlo en mi sitio
 - [ ] Artículo en español e inglés con capturas, y el proyecto como terminado en `_data/projects.yml`, en una rama de `MiSitio2` que sale de `main`.
@@ -332,6 +336,8 @@ Tomadas al planear (se pueden cambiar):
 6. **PDF con QuestPDF**, como Comprobante (ya probado dentro de Docker).
 7. **Reportes guardados en el navegador**, no en el servidor: sin cuentas, nada de lo que escribe una persona se guarda ni se comparte con otra.
 8. **Sin consultas libres:** el usuario elige de un catálogo; nunca escribe SQL.
+9. **PDF etiquetado solo hasta 1,000 renglones** (tomada al medir): en listados largos el etiquetado pesaba más que el contenido.
+10. **Sin `.env.example`:** las variables se documentan en `docker-compose.yml` y en el README (los permisos de Claude no dejan escribir archivos `.env`).
 
 ---
 
