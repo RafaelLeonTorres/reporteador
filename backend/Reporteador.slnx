@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reporteador.Api/Reporteador.Api.csproj" />
+    <Project Path="src/Reporteador.Core/Reporteador.Core.csproj" />
+    <Project Path="src/Reporteador.Datos/Reporteador.Datos.csproj" />
+    <Project Path="src/Reporteador.Excel/Reporteador.Excel.csproj" />
+    <Project Path="src/Reporteador.Pdf/Reporteador.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reporteador.IntegrationTests/Reporteador.IntegrationTests.csproj" />
+    <Project Path="tests/Reporteador.UnitTests/Reporteador.UnitTests.csproj" />
+  </Folder>
+</Solution>
