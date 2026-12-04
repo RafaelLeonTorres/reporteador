@@ -20,3 +20,11 @@ powershell -File docs/capturas/tomar-archivos.ps1     # pdf-resumen, pdf-detalle
 Lo único que cambia entre corridas es la fecha de «generado el» y el tiempo de cálculo.
 
 Los banners del README (`docs/banner-claro.png` y `docs/banner-oscuro.png`) los dibuja `dotnet run docs/banner.cs`.
+
+## El recorrido (`demo.gif`)
+
+Lo graba el repositorio de [mi sitio](https://github.com/RafaelLeonTorres/mi-sitio2), porque de la misma grabación salen el video del artículo y este GIF (800 px de ancho y 10 cuadros por segundo). Igual que `tomar-capturas.mjs`, maneja Edge o Chrome sin interfaz por el protocolo DevTools; el video y el GIF los arma ffmpeg. Con la app en `http://localhost:8082`, desde la carpeta del sitio:
+
+```bash
+node scripts/videos/grabar-demos.mjs reporteador /tmp/gif   # deja /tmp/gif/reporteador.gif, que aquí se llama demo.gif
+```
