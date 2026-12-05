@@ -40,7 +40,7 @@ Dónde vive cada cosa:
 | Capa | Tecnología |
 |---|---|
 | Núcleo | .NET 11 (C# 15), sin dependencias: catálogo de orígenes, validación de la definición, consulta SQL parametrizada, motor de cálculo en una pasada y formato es-MX |
-| Datos | PostgreSQL 18 con Entity Framework Core 11 (Npgsql): tablas, vistas, migraciones y datos ficticios deterministas cargados con COPY binario |
+| Datos | PostgreSQL 19 con Entity Framework Core 11 (Npgsql): tablas, vistas, migraciones y datos ficticios deterministas cargados con COPY binario |
 | PDF | QuestPDF 2026.9 (licencia Community) en `Reporteador.Pdf`, con las fuentes Atkinson Hyperlegible (OFL) incrustadas y gráficas dibujadas en vector |
 | Excel | Open XML SDK 3.5 (MIT) en `Reporteador.Excel`: escritura en flujo (`OpenXmlWriter`), fórmulas, estilos y gráfica nativa (DrawingML) |
 | API | ASP.NET Core 11 con minimal APIs, OpenAPI y Scalar |
@@ -69,7 +69,7 @@ flowchart LR
       PDF["Reporteador.Pdf: QuestPDF"]
       XLSX["Reporteador.Excel: Open XML"]
     end
-    DB[("db: PostgreSQL 18, ventas ficticias")]
+    DB[("db: PostgreSQL 19, ventas ficticias")]
   end
   UI -- "páginas y /api" --> WEB
   WEB -- "/api" --> API
@@ -373,4 +373,4 @@ Tomadas al planear (se pueden cambiar):
 - Open XML SDK: <https://github.com/dotnet/Open-XML-SDK>
 - Función `SUBTOTAL` de Excel (ignora los subtotales anidados): <https://support.microsoft.com/es-es/office/subtotales-funci%C3%B3n-subtotales-7b027003-f060-4ade-9040-e478765b9939>
 - QuestPDF: <https://www.questpdf.com/> y su licencia Community: <https://www.questpdf.com/license/community.html>
-- PostgreSQL 18, `COPY` y transacciones de solo lectura: <https://www.postgresql.org/docs/18/>
+- PostgreSQL 19, `COPY` y transacciones de solo lectura: <https://www.postgresql.org/docs/19/>

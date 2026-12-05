@@ -1,7 +1,7 @@
 # Reporteador en tres contenedores. El navegador solo habla con "web": la app y la API comparten origen.
 #   web  nginx con el build de Angular; manda /api al contenedor "api".
 #   api  ASP.NET Core 11; al iniciar aplica las migraciones y carga los datos ficticios si cambiaron.
-#   db   PostgreSQL 18, con las ventas de la distribuidora inventada.
+#   db   PostgreSQL 19, con las ventas de la distribuidora inventada.
 # Sin configurar nada: `docker compose up -d --build --wait` y abre http://localhost:8082.
 # Para cambiar la contraseña o los puertos, crea un archivo .env (no va a git) con las variables que quieras:
 #   POSTGRES_PASSWORD (reporteador-dev), WEB_PORT (8082), API_PORT (5082) y DB_PORT (5436).
@@ -10,7 +10,7 @@ name: reporteador
 
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_USER: reporteador
@@ -20,7 +20,7 @@ services:
       # Solo desde este equipo: para herramientas de base de datos y para correr la API fuera de Docker.
       - "127.0.0.1:${DB_PORT:-5436}:5432"
     volumes:
-      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql.
+      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql (con la 19, /var/lib/postgresql/19/docker).
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U reporteador -d reporteador"]
