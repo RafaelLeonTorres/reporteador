@@ -17,6 +17,10 @@ Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **An
 
 ## Capturas
 
+Un recorrido de medio minuto: el ejemplo de ventas por región y categoría, con su gráfica y sus subtotales; la gráfica cambia a dona y a categorías sin recargar, y el PDF se descarga con lo mismo que se ve en pantalla. El mismo recorrido, en video y con más resolución, está en el [artículo de mi sitio](https://rafaelleontorres.github.io/mi-sitio2/blog/como-funciona-reporteador/).
+
+![Recorrido animado por el ejemplo de ventas: la tabla con subtotales, la gráfica que cambia a dona y la descarga del PDF](docs/capturas/demo.gif)
+
 | | |
 |---|---|
 | [![Diseñador: la configuración a la izquierda y, a la derecha, la gráfica de barras y la tabla con subtotales](docs/capturas/disenador.png)](docs/capturas/disenador.png) | [![La gráfica de líneas de ventas por mes, en tema oscuro](docs/capturas/disenador-oscuro.png)](docs/capturas/disenador-oscuro.png) |
