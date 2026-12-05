@@ -49,7 +49,7 @@ static string Banner(Tema t)
           <rect x="125" y="113" width="12" height="47" rx="2" fill="{t.Fondo}"/>
           <text x="180" y="163" font-family="Atkinson Hyperlegible Next" font-weight="800" font-size="76" fill="{t.Tinta}">Reporteador</text>
           <text x="72" y="236" font-family="Atkinson Hyperlegible Next" font-size="29" fill="{t.Tinta}">Reportes en PDF y Excel, con subtotales y gráficas</text>
-          <text x="72" y="278" font-family="Atkinson Hyperlegible Next" font-size="22" fill="{t.Segunda}">.NET 11 · Angular 22 · PostgreSQL 18 · Docker</text>
+          <text x="72" y="278" font-family="Atkinson Hyperlegible Next" font-size="22" fill="{t.Segunda}">.NET 11 · Angular 22 · PostgreSQL 19 · Docker</text>
 
           <rect x="766" y="40" width="230" height="290" rx="10" fill="{t.Hoja}" stroke="{t.Linea}" stroke-width="1.5"/>
           <rect x="786" y="62" width="26" height="26" rx="6" fill="{t.Acento}"/>

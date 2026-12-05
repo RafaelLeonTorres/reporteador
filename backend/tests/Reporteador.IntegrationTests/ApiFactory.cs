@@ -8,10 +8,10 @@ using Testcontainers.PostgreSql;
 
 namespace Reporteador.IntegrationTests;
 
-/// <summary>La API real contra un PostgreSQL 18 desechable (necesita Docker), sembrado como al arrancar de verdad.</summary>
+/// <summary>La API real contra un PostgreSQL 19 desechable (necesita Docker), sembrado como al arrancar de verdad.</summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19").Build();
 
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
     {

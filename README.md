@@ -11,7 +11,7 @@
 
 Generador de reportes **PDF y Excel**: eliges columnas, filtros, agrupaciones, totales y una gráfica sobre las ventas de una distribuidora, ves la vista previa y descargas el archivo. La vista previa, el PDF y el Excel salen del mismo motor, así que los tres dicen lo mismo.
 
-Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **Angular 22**, en tres contenedores de Docker. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Comprobante](https://github.com/RafaelLeonTorres/comprobante) y [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
+Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 19** y **Angular 22**, en tres contenedores de Docker. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Comprobante](https://github.com/RafaelLeonTorres/comprobante) y [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
 
 > **Datos ficticios.** La distribuidora, sus clientes, sus productos y sus ventas son inventados. Lo dicen la pantalla, este README y cada archivo descargado.
 
@@ -59,7 +59,7 @@ flowchart TB
   end
   subgraph consulta["Una consulta"]
     direction LR
-    V["ValidadorDeDefinicion"] --> Q["ConstructorDeConsulta<br/>(SQL con parámetros)"] --> DB[("PostgreSQL 18<br/>vistas")]
+    V["ValidadorDeDefinicion"] --> Q["ConstructorDeConsulta<br/>(SQL con parámetros)"] --> DB[("PostgreSQL 19<br/>vistas")]
   end
   subgraph salida["Una pasada y tres salidas"]
     direction LR
@@ -130,6 +130,7 @@ La API aplica las migraciones y carga los datos ficticios (11,729 pedidos, 46,23
 - `docker compose ps` dice qué contenedor no está sano y `docker compose logs api` explica por qué.
 - Si el puerto 8082, 5082 o 5436 está ocupado, cámbialo en un archivo `.env` (abajo).
 - `docker compose down -v` borra la base: al volver a levantar se siembra de nuevo.
+- Si ya habías levantado una versión anterior (con PostgreSQL 18), hazlo: la imagen de la 19 no arranca sobre una base creada con la 18 (el contenedor `db` se detiene con un error que dice que hay datos en `/var/lib/postgresql/18/docker`).
 
 ## Uso diario
 
@@ -229,7 +230,7 @@ dotnet test backend/Reporteador.slnx
 npm --prefix frontend test -- --watch=false
 ```
 
-Las unitarias cubren el motor, el SQL (con intentos de inyección), la validación, el formato, los datos ficticios, el Excel (con `OpenXmlValidator` y ClosedXML) y el PDF (leído con PdfPig). Las de integración levantan un PostgreSQL 18 desechable con Testcontainers y revisan totales contra SQL directo, cada ejemplo en las tres salidas y los límites. Con la variable de entorno `MUESTRAS=<carpeta>` algunas pruebas guardan sus archivos para revisarlos. En cada pull request, la CI además levanta los tres contenedores y prueba cabeceras, límites y archivos a través de nginx.
+Las unitarias cubren el motor, el SQL (con intentos de inyección), la validación, el formato, los datos ficticios, el Excel (con `OpenXmlValidator` y ClosedXML) y el PDF (leído con PdfPig). Las de integración levantan un PostgreSQL 19 desechable con Testcontainers y revisan totales contra SQL directo, cada ejemplo en las tres salidas y los límites. Con la variable de entorno `MUESTRAS=<carpeta>` algunas pruebas guardan sus archivos para revisarlos. En cada pull request, la CI además levanta los tres contenedores y prueba cabeceras, límites y archivos a través de nginx.
 
 ## Estructura
 
